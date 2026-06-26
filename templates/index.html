@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WebPulse</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f6ff;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #1a6fc4, #2196f3);
+      color: white;
+      padding: 40px 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(33,150,243,0.3);
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    header h1 span {
+      color: #b3d9ff;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 1rem;
+      opacity: 0.85;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* CARD */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(33,150,243,0.08);
+      margin-bottom: 28px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a6fc4;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* INPUT AREA */
+    textarea {
+      width: 100%;
+      height: 130px;
+      border: 2px solid #d0e8ff;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.95rem;
+      resize: vertical;
+      outline: none;
+      transition: border 0.2s;
+      color: #1a1a2e;
+      background: #f8fbff;
+    }
+
+    textarea:focus { border-color: #2196f3; }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 8px;
+    }
+
+    /* BUTTON */
+    button {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #1a6fc4, #2196f3);
+      color: white;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ERROR BANNER */
+    .error-banner {
+      background: #fff0f0;
+      border: 1px solid #ffcccc;
+      color: #cc0000;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+      display: none;
+      font-size: 0.9rem;
+    }
+
+    /* RESULTS */
+    .results-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: #f8fbff;
+      border: 1px solid #d0e8ff;
+    }
+
+    .result-left { display: flex; align-items: center; gap: 14px; }
+
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-up { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.5); }
+    .dot-down { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.5); }
+    .dot-error { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.5); }
+
+    .result-url {
+      font-weight: 600;
+      font-size: 0.95rem;
+      word-break: break-all;
+    }
+
+    .result-status {
+      font-size: 0.8rem;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .result-right { text-align: right; flex-shrink: 0; }
+
+    .response-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a6fc4;
+    }
+
+    .result-timestamp {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    /* HISTORY */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .history-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #f0f6ff;
+      color: #1a6fc4;
+      font-weight: 700;
+      border-bottom: 2px solid #d0e8ff;
+    }
+
+    .history-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f6ff;
+      color: #444;
+    }
+
+    .history-table tr:last-child td { border-bottom: none; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-up { background: #dcfce7; color: #16a34a; }
+    .badge-down { background: #fee2e2; color: #dc2626; }
+    .badge-error { background: #fef3c7; color: #d97706; }
+
+    .empty-state {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+      font-size: 0.9rem;
+    }
+
+    /* LOADER */
+    .loader {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid white;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Web<span>Pulse</span></h1>
+    <p>Track every and any website's uptime</p>
+  </header>
+
+  <div class="container">
+
+    <!-- INPUT CARD -->
+    <div class="card">
+      <h2>Check Websites</h2>
+      <textarea id="urlInput" placeholder="Enter URLs here, one per line:&#10;google.com&#10;github.com&#10;example.com"></textarea>
+      <p class="hint">Enter one URL per line. https:// is added automatically.</p>
+      <div class="error-banner" id="errorBanner"></div>
+      <button id="checkBtn" onclick="checkURLs()">Check Now</button>
+    </div>
+
+    <!-- RESULTS CARD -->
+    <div class="card" id="resultsCard" style="display:none;">
+      <h2>Live Results</h2>
+      <div class="results-grid" id="resultsGrid"></div>
+    </div>
+
+    <!-- HISTORY CARD -->
+    <div class="card">
+      <h2>Scan History</h2>
+      <div id="historyContainer">
+        {% if history %}
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>URL</th>
+              <th>Status</th>
+              <th>Response Time</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            {% for entry in history %}
+            <tr>
+              <td>{{ entry.url }}</td>
+              <td>
+                <span class="badge {% if entry.status == 'UP' %}badge-up{% elif entry.status == 'DOWN' %}badge-down{% else %}badge-error{% endif %}">
+                  {{ entry.status }}
+                </span>
+              </td>
+              <td>{{ entry.response_time ~ 'ms' if entry.response_time else 'N/A' }}</td>
+              <td>{{ entry.timestamp }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">No scan history yet. Check some websites above!</div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    async function checkURLs() {
+      const input = document.getElementById("urlInput").value.trim();
+      const errorBanner = document.getElementById("errorBanner");
+      const btn = document.getElementById("checkBtn");
+
+      // Hide previous errors
+      errorBanner.style.display = "none";
+
+      // Validate input
+      if (!input) {
+        errorBanner.textContent = "⚠️ Please enter at least one URL.";
+        errorBanner.style.display = "block";
+        return;
+      }
+
+      // Parse URLs
+      const urls = input.split("\n").map(u => u.trim()).filter(u => u.length > 0);
+
+      // Show loading state
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span>Checking...';
+
+      try {
+        const response = await fetch("/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ urls })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+          errorBanner.textContent = "⚠️ " + data.error;
+          errorBanner.style.display = "block";
+          return;
+        }
+
+        // Show results
+        displayResults(data.results);
+
+        // Update history
+        updateHistory(data.history);
+
+      } catch (err) {
+        errorBanner.textContent = "❌ Could not connect. Check your internet connection.";
+        errorBanner.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Check Now";
+      }
+    }
+
+    function displayResults(results) {
+      const grid = document.getElementById("resultsGrid");
+      const card = document.getElementById("resultsCard");
+
+      grid.innerHTML = "";
+      card.style.display = "block";
+
+      results.forEach(r => {
+        const isUp = r.status === "UP";
+        const isDown = r.status === "DOWN" || r.status === "TIMEOUT";
+        const dotClass = isUp ? "dot-up" : isDown ? "dot-down" : "dot-error";
+
+        grid.innerHTML += `
+          <div class="result-item">
+            <div class="result-left">
+              <div class="status-dot ${dotClass}"></div>
+              <div>
+                <div class="result-url">${r.url}</div>
+                <div class="result-status">${r.status}</div>
+              </div>
+            </div>
+            <div class="result-right">
+              <div class="response-time">${r.response_time ? r.response_time + 'ms' : 'N/A'}</div>
+              <div class="result-timestamp">${r.timestamp}</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function updateHistory(history) {
+      const container = document.getElementById("historyContainer");
+
+      if (!history || history.length === 0) return;
+
+      let rows = history.map(entry => {
+        const badgeClass = entry.status === "UP" ? "badge-up" :
+                           entry.status === "DOWN" ? "badge-down" : "badge-error";
+        return `
+          <tr>
+            <td>${entry.url}</td>
+            <td><span class="badge ${badgeClass}">${entry.status}</span></td>
+            <td>${entry.response_time ? entry.response_time + 'ms' : 'N/A'}</td>
+            <td>${entry.timestamp}</td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>URL</th>
+              <th>Status</th>
+              <th>Response Time</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+  </script>
+
+</body>
+</html>
